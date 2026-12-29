@@ -1,0 +1,106 @@
+Table users {
+  user_id int [pk, increment]
+  name varchar(100) [not null]
+  username varchar(50) [unique, not null]
+  password varchar(255) [not null]
+  role varchar(30) [not null]
+}
+
+Table suppliers {
+  supplier_id int [pk, increment]
+  name varchar(100) [not null]
+  phone varchar(20)
+  address text
+}
+
+Table customers {
+  customer_id int [pk, increment]
+  name varchar(100) [not null]
+  phone varchar(20)
+  address text
+}
+
+Table tobaccos {
+  tobacco_id int [pk, increment]
+  name varchar(100) [not null]
+  description text
+  unit varchar(20) [not null]
+}
+
+Table purchases {
+  purchase_id int [pk, increment]
+  supplier_id int [not null]
+  user_id int [not null]
+  purchase_date date [not null]
+  total_amount decimal(15,2) [not null]
+}
+
+Table purchase_details {
+  detail_id int [pk, increment]
+  purchase_id int [not null]
+  tobacco_id int [not null]
+  quantity decimal(12,2) [not null]
+  unit_price decimal(15,2) [not null]
+}
+
+Table sales {
+  sale_id int [pk, increment]
+  customer_id int
+  user_id int [not null]
+  sale_date date [not null]
+  total_amount decimal(15,2) [not null]
+}
+
+Table sale_details {
+  detail_id int [pk, increment]
+  sale_id int [not null]
+  tobacco_id int [not null]
+  quantity decimal(12,2) [not null]
+  unit_price decimal(15,2) [not null]
+}
+
+Table stocks {
+  stock_id int [pk, increment]
+  tobacco_id int [unique, not null]
+  quantity decimal(12,2) [not null, default: 0]
+}
+
+Table stock_movements {
+  movement_id int [pk, increment]
+  tobacco_id int [not null]
+  movement_type varchar(10) [not null]
+  quantity decimal(12,2) [not null]
+  purchase_detail_id int
+  sale_detail_id int
+  created_at timestamp [not null]
+}
+
+Table tobacco_prices {
+  price_id int [pk, increment]
+  tobacco_id int [not null]
+  selling_price decimal(15,2) [not null]
+  effective_from timestamp [not null]
+  effective_to timestamp
+  set_by_user_id int [not null]
+}
+
+Ref: suppliers.supplier_id < purchases.supplier_id
+Ref: users.user_id < purchases.user_id
+
+Ref: purchases.purchase_id < purchase_details.purchase_id
+Ref: tobaccos.tobacco_id < purchase_details.tobacco_id
+
+Ref: customers.customer_id < sales.customer_id
+Ref: users.user_id < sales.user_id
+
+Ref: sales.sale_id < sale_details.sale_id
+Ref: tobaccos.tobacco_id < sale_details.tobacco_id
+
+Ref: tobaccos.tobacco_id - stocks.tobacco_id
+
+Ref: tobaccos.tobacco_id < stock_movements.tobacco_id
+Ref: purchase_details.detail_id < stock_movements.purchase_detail_id
+Ref: sale_details.detail_id < stock_movements.sale_detail_id
+
+Ref: tobaccos.tobacco_id < tobacco_prices.tobacco_id
+Ref: users.user_id < tobacco_prices.set_by_user_id
